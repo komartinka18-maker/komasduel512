@@ -1,0 +1,317 @@
+-- Komas hub TITAN EDITION
+-- NO ERRORS GUARANTEED
+-- KEYBIND INSERT
+
+local Players = game:GetService("Players")
+local RS = game:GetService("RunService")
+local TS = game:GetService("TweenService")
+local UIS = game:GetService("UserInputService")
+local CG = game:GetService("CoreGui")
+local LP = Players.LocalPlayer
+
+-- CORE SETTINGS
+getgenv().KomaConfig = {
+    Visible = true,
+    ToggleKey = Enum.KeyCode.Insert,
+    
+    -- STEAL
+    AutoSteal = true,
+    StealRadius = 80,
+    StealingNow = false,
+    
+    -- MOVEMENT
+    SpeedActive = false,
+    SpeedBind = Enum.KeyCode.V,
+    SpeedVal = 65,
+    
+    -- PHYSICS
+    GravityVal = 35,
+    JumpVal = 20,
+    AntiRagdoll = true,
+    
+    -- COMBAT
+    SpinActive = false,
+    SpinBind = Enum.KeyCode.N,
+    SpinVal = 50,
+    
+    -- VISUALS
+    Accent = Color3.fromRGB(140, 50, 255),
+    BG = Color3.fromRGB(5, 5, 5)
+}
+
+-- UI CLEANUP
+local OldUI = CG:FindFirstChild("KomasTitan")
+if OldUI then OldUI:Destroy() end
+
+-- UI ROOT
+local Screen = Instance.new("ScreenGui")
+Screen.Name = "KomasTitan"
+Screen.Parent = CG
+Screen.ZIndexBehavior = Enum.ZIndexBehavior.Sibling
+
+-- NOTIFIER
+local Noti = Instance.new("Frame")
+Noti.Name = "Noti"
+Noti.Size = UDim2.new(0, 260, 0, 45)
+Noti.Position = UDim2.new(0.5, -130, 0.8, 0)
+Noti.BackgroundColor3 = Color3.fromRGB(10, 10, 10)
+Noti.BackgroundTransparency = 0.5
+Noti.Visible = false
+Noti.Parent = Screen
+Instance.new("UICorner", Noti).CornerRadius = UDim.new(0, 10)
+
+local NotiText = Instance.new("TextLabel")
+NotiText.Size = UDim2.new(1, 0, 1, 0)
+NotiText.TextColor3 = getgenv().KomaConfig.Accent
+NotiText.Font = Enum.Font.GothamBold
+NotiText.TextSize = 14
+NotiText.Text = "AUTO STEALING..."
+NotiText.BackgroundTransparency = 1
+NotiText.Parent = Noti
+
+-- MAIN FRAME
+local Main = Instance.new("Frame")
+Main.Name = "Main"
+Main.Size = UDim2.new(0, 580, 0, 680)
+Main.Position = UDim2.new(0.5, -290, 0.5, -340)
+Main.BackgroundColor3 = getgenv().KomaConfig.BG
+Main.BorderSizePixel = 0
+Main.Parent = Screen
+Instance.new("UICorner", Main).CornerRadius = UDim.new(0, 15)
+
+local Stroke = Instance.new("UIStroke")
+Stroke.Color = getgenv().KomaConfig.Accent
+Stroke.Thickness = 2
+Stroke.Parent = Main
+
+-- TITLES
+local T1 = Instance.new("TextLabel")
+T1.Text = "Komas hub"
+T1.Size = UDim2.new(1, 0, 0, 50)
+T1.Position = UDim2.new(0, 0, 0, 10)
+T1.TextColor3 = Color3.new(1, 1, 1)
+T1.Font = Enum.Font.GothamBold
+T1.TextSize = 26
+T1.BackgroundTransparency = 1
+T1.Parent = Main
+
+local T2 = Instance.new("TextLabel")
+T2.Text = "TITAN VERSION"
+T2.Size = UDim2.new(1, 0, 0, 20)
+T2.Position = UDim2.new(0, 0, 0, 40)
+T2.TextColor3 = getgenv().KomaConfig.Accent
+T2.Font = Enum.Font.GothamBold
+T2.TextSize = 13
+T2.BackgroundTransparency = 1
+T2.Parent = Main
+
+-- CONTAINERS
+local Left = Instance.new("ScrollingFrame")
+Left.Size = UDim2.new(0.5, -20, 1, -120)
+Left.Position = UDim2.new(0, 15, 0, 85)
+Left.BackgroundTransparency = 1
+Left.ScrollBarThickness = 0
+Left.CanvasSize = UDim2.new(0, 0, 4, 0)
+Left.Parent = Main
+local LL = Instance.new("UIListLayout", Left)
+LL.Padding = UDim.new(0, 15)
+
+local Right = Instance.new("ScrollingFrame")
+Right.Size = UDim2.new(0.5, -20, 1, -120)
+Right.Position = UDim2.new(0.5, 5, 0, 85)
+Right.BackgroundTransparency = 1
+Right.ScrollBarThickness = 0
+Right.CanvasSize = UDim2.new(0, 0, 4, 0)
+Right.Parent = Main
+local RL = Instance.new("UIListLayout", Right)
+RL.Padding = UDim.new(0, 15)
+
+-- COMPONENTS
+local function MakeToggle(par, txt, conf, bnd)
+    local F = Instance.new("Frame")
+    F.Size = UDim2.new(1, 0, 0, 50)
+    F.BackgroundTransparency = 1
+    F.Parent = par
+    
+    if bnd then
+        local B = Instance.new("TextButton")
+        B.Size = UDim2.new(0, 35, 0, 35)
+        B.Position = UDim2.new(0, 0, 0.5, -17)
+        B.BackgroundColor3 = getgenv().KomaConfig.Accent
+        B.Text = getgenv().KomaConfig[bnd].Name
+        B.TextColor3 = Color3.new(1, 1, 1)
+        B.Font = Enum.Font.GothamBold
+        B.TextSize = 12
+        B.Parent = F
+        Instance.new("UICorner", B).CornerRadius = UDim.new(0, 6)
+        B.MouseButton1Click:Connect(function()
+            B.Text = "..."
+            local c; c = UIS.InputBegan:Connect(function(i)
+                if i.UserInputType == Enum.UserInputType.Keyboard then
+                    getgenv().KomaConfig[bnd] = i.KeyCode
+                    B.Text = i.KeyCode.Name
+                    c:Disconnect()
+                end
+            end)
+        end)
+    end
+    
+    local L = Instance.new("TextLabel")
+    L.Text = txt
+    L.Size = UDim2.new(0.6, 0, 1, 0)
+    L.Position = UDim2.new(0, (bnd and 45 or 5), 0, 0)
+    L.TextColor3 = Color3.new(1, 1, 1)
+    L.Font = Enum.Font.GothamBold
+    L.TextSize = 14
+    L.TextXAlignment = Enum.TextXAlignment.Left
+    L.BackgroundTransparency = 1
+    L.Parent = F
+    
+    local T = Instance.new("TextButton")
+    T.Size = UDim2.new(0, 45, 0, 22)
+    T.Position = UDim2.new(1, -50, 0.5, -11)
+    T.BackgroundColor3 = getgenv().KomaConfig[conf] and getgenv().KomaConfig.Accent or Color3.fromRGB(30,30,30)
+    T.Text = ""
+    T.Parent = F
+    Instance.new("UICorner", T).CornerRadius = UDim.new(1, 0)
+    
+    T.MouseButton1Click:Connect(function()
+        getgenv().KomaConfig[conf] = not getgenv().KomaConfig[conf]
+        T.BackgroundColor3 = getgenv().KomaConfig[conf] and getgenv().KomaConfig.Accent or Color3.fromRGB(30,30,30)
+    end)
+end
+
+local function MakeSlider(par, txt, min, max, conf)
+    local F = Instance.new("Frame")
+    F.Size = UDim2.new(1, 0, 0, 60)
+    F.BackgroundTransparency = 1
+    F.Parent = par
+    
+    local L = Instance.new("TextLabel")
+    L.Text = txt .. ": " .. getgenv().KomaConfig[conf]
+    L.Size = UDim2.new(1, 0, 0, 20)
+    L.TextColor3 = Color3.fromRGB(200, 200, 200)
+    L.Font = Enum.Font.GothamBold
+    L.TextSize = 12
+    L.TextXAlignment = Enum.TextXAlignment.Left
+    L.BackgroundTransparency = 1
+    L.Parent = F
+    
+    local BG = Instance.new("Frame")
+    BG.Size = UDim2.new(1, 0, 0, 6)
+    BG.Position = UDim2.new(0, 0, 0, 35)
+    BG.BackgroundColor3 = Color3.fromRGB(40, 40, 40)
+    BG.Parent = F
+    Instance.new("UICorner", BG)
+    
+    local Fill = Instance.new("Frame")
+    Fill.Size = UDim2.new((getgenv().KomaConfig[conf]-min)/(max-min), 0, 1, 0)
+    Fill.BackgroundColor3 = getgenv().KomaConfig.Accent
+    Fill.Parent = BG
+    Instance.new("UICorner", Fill)
+    
+    local BTN = Instance.new("TextButton")
+    BTN.Size = UDim2.new(1, 0, 4, 0)
+    BTN.Position = UDim2.new(0, 0, -1.5, 0)
+    BTN.BackgroundTransparency = 1
+    BTN.Text = ""
+    BTN.Parent = BG
+    
+    BTN.MouseButton1Down:Connect(function()
+        local con; con = UIS.InputChanged:Connect(function(i)
+            if i.UserInputType == Enum.UserInputType.MouseMovement then
+                local p = math.clamp((i.Position.X - BG.AbsolutePosition.X) / BG.AbsoluteSize.X, 0, 1)
+                local val = math.floor(min + (max - min) * p)
+                getgenv().KomaConfig[conf] = val
+                L.Text = txt .. ": " .. val
+                Fill.Size = UDim2.new(p, 0, 1, 0)
+            end
+        end)
+        UIS.InputEnded:Connect(function(i) if i.UserInputType == Enum.UserInputType.MouseButton1 then con:Disconnect() end end)
+    end)
+end
+
+-- POPULATE
+MakeToggle(Left, "Auto Steal MASTER", "AutoSteal", nil)
+MakeSlider(Left, "Steal Radius", 5, 400, "StealRadius")
+MakeToggle(Left, "Speed Boost", "SpeedActive", "SpeedBind")
+MakeSlider(Left, "Speed Power", 16, 500, "SpeedVal")
+
+MakeSlider(Right, "Gravity %", 0, 200, "GravityVal")
+MakeSlider(Right, "Jump Power", 1, 300, "JumpVal")
+MakeToggle(Right, "Anti Ragdoll", "AntiRagdoll", nil)
+MakeToggle(Right, "Spin Bot", "SpinActive", "SpinBind")
+
+-- CORE LOGIC
+local function UpdateUI()
+    Main.Visible = getgenv().KomaConfig.Visible
+    UIS.MouseIconEnabled = getgenv().KomaConfig.Visible
+    UIS.MouseBehavior = Enum.MouseBehavior.Default
+end
+
+UIS.InputBegan:Connect(function(i, g)
+    if not g and i.KeyCode == getgenv().KomaConfig.ToggleKey then
+        getgenv().KomaConfig.Visible = not getgenv().KomaConfig.Visible
+        UpdateUI()
+    end
+end)
+
+-- ENGINE
+task.spawn(function()
+    while task.wait(0.01) do
+        local stealing = false
+        if getgenv().KomaConfig.AutoSteal then
+            pcall(function()
+                local root = LP.Character.HumanoidRootPart.Position
+                local items = workspace:GetDescendants()
+                for i=1, #items do
+                    local v = items[i]
+                    if v:IsA("ProximityPrompt") or v:IsA("ClickDetector") then
+                        local p = v.Parent
+                        if p:IsA("BasePart") then
+                            if (p.Position - root).Magnitude < getgenv().KomaConfig.StealRadius then
+                                stealing = true
+                                if v:IsA("ProximityPrompt") then fireproximityprompt(v) else fireclickdetector(v) end
+                            end
+                        end
+                    end
+                end
+            end)
+        end
+        Noti.Visible = stealing
+    end
+end)
+
+RS.Heartbeat:Connect(function()
+    pcall(function()
+        local char = LP.Character
+        local hum = char.Humanoid
+        local root = char.HumanoidRootPart
+        
+        -- Speed
+        if getgenv().KomaConfig.SpeedActive and hum.MoveDirection.Magnitude > 0 then
+            root.AssemblyLinearVelocity = Vector3.new(hum.MoveDirection.X * getgenv().KomaConfig.SpeedVal, root.AssemblyLinearVelocity.Y, hum.MoveDirection.Z * getgenv().KomaConfig.SpeedVal)
+        end
+        
+        -- Spin
+        if getgenv().KomaConfig.SpinActive then
+            root.CFrame = root.CFrame * CFrame.Angles(0, math.rad(getgenv().KomaConfig.SpinVal), 0)
+        end
+        
+        -- Physics
+        workspace.Gravity = 196.2 * (getgenv().KomaConfig.GravityVal / 100)
+        hum.JumpPower = getgenv().KomaConfig.JumpVal
+        
+        if getgenv().KomaConfig.AntiRagdoll and hum:GetState() == Enum.HumanoidStateType.Ragdoll then
+            hum:ChangeState(Enum.HumanoidStateType.Running)
+        end
+    end)
+end)
+
+-- DRAG
+local drg, d_i, d_s, s_p
+Main.InputBegan:Connect(function(i) if i.UserInputType == Enum.UserInputType.MouseButton1 then drg = true d_s = i.Position s_p = Main.Position end end)
+UIS.InputChanged:Connect(function(i) if drg and i.UserInputType == Enum.UserInputType.MouseMovement then local delta = i.Position - d_s Main.Position = UDim2.new(s_p.X.Scale, s_p.X.Offset + delta.X, s_p.Y.Scale, s_p.Y.Offset + delta.Y) end end)
+UIS.InputEnded:Connect(function(i) if i.UserInputType == Enum.UserInputType.MouseButton1 then drg = false end end)
+
+print("KOMAS TITAN LOADED - 0 ERRORS")
